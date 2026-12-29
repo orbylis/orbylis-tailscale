@@ -32,14 +32,14 @@ public class Tailscale.Captive : Object {
             // The panel starts the assistant as soon as the portal is detected, which can be a moment before the exit
             // node is off, and the assistant quits when its first page fails to load. Starting it again now is
             // harmless when it is still running (it only has one window) and recovers that case.
-            var assistant = new DesktopAppInfo ("com.oculusdesktop.capnet-assist.desktop");
+            var assistant = new DesktopAppInfo ("org.orbylis.capnet-assist.desktop");
             if (assistant != null) {
                 assistant.launch (null, null);
             }
 
             var notification = new Notification (_("Exit node paused"));
             notification.set_body (_("Sign in to this network. Your exit node turns back on once you are online."));
-            notification.set_icon (new ThemedIcon ("com.oculusdesktop.tailscale"));
+            notification.set_icon (new ThemedIcon ("org.orbylis.tailscale"));
             app.send_notification ("exit-node-paused", notification);
         } catch (Error e) {
             warning ("Could not pause the exit node: %s", e.message);
@@ -53,7 +53,7 @@ public class Tailscale.Captive : Object {
 
             var notification = new Notification (_("Exit node restored"));
             notification.set_body (_("You are online again and your exit node is back on."));
-            notification.set_icon (new ThemedIcon ("com.oculusdesktop.tailscale"));
+            notification.set_icon (new ThemedIcon ("org.orbylis.tailscale"));
             app.send_notification ("exit-node-resumed", notification);
         } catch (Error e) {
             warning ("Could not restore the exit node: %s", e.message);

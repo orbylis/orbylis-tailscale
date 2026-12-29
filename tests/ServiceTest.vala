@@ -295,7 +295,7 @@ void test_sign_in () {
         error (e.message);
     }
     // Not yet the operator: the helper was asked, then the link came out
-    assert_true (called ("pkexec /usr/libexec/oculus-tailscale enable"));
+    assert_true (called ("pkexec /usr/libexec/orbylis-tailscale enable"));
     assert_true (called ("up"));
     assert_cmpstr (controller.auth_url, CompareOperator.EQ, "https://login.example/a/b");
 
@@ -347,7 +347,7 @@ void test_exit_node_pause () {
     assert_true (called ("set --exit-node=100.64.0.2"));
     assert_false (controller.exit_node_paused);
     assert_cmpstr (controller.exit_node, CompareOperator.EQ, "100.64.0.2");
-    assert_cmpstr (new Settings ("com.oculusdesktop.tailscale").get_string ("paused-exit-node"), CompareOperator.EQ, "");
+    assert_cmpstr (new Settings ("org.orbylis.tailscale").get_string ("paused-exit-node"), CompareOperator.EQ, "");
 }
 
 void test_captive_portal () {
@@ -437,7 +437,7 @@ void test_network_rules () {
         error (e.message);
     }
     assert_cmpstr (controller.current_network_rule, CompareOperator.EQ, "off");
-    var rules = new Settings ("com.oculusdesktop.tailscale").get_value ("network-exit-rules");
+    var rules = new Settings ("org.orbylis.tailscale").get_value ("network-exit-rules");
     assert_cmpuint64 (rules.n_children (), CompareOperator.EQ, 2);
 
     // Connecting to a network with a rule applies it
@@ -464,7 +464,7 @@ void test_bus_export () {
     }
     var announced = new HashTable<string, Variant> (str_hash, str_equal);
     bus.signal_subscribe (null, "org.freedesktop.DBus.Properties", "PropertiesChanged",
-                          "/com/oculusdesktop/Tailscale1", null, DBusSignalFlags.NONE,
+                          "/org/orbylis/Tailscale1", null, DBusSignalFlags.NONE,
                           (c, sender, path, iface, name, parameters) => {
         var iter = parameters.get_child_value (1).iterator ();
         string key;
@@ -558,7 +558,7 @@ void set_up (void* fixture) {
     Environment.set_variable ("PATH", "%s:%s".printf (dir, base_path), true);
     Environment.set_variable ("FAKE_DIR", dir, true);
 
-    var settings = new Settings ("com.oculusdesktop.tailscale");
+    var settings = new Settings ("org.orbylis.tailscale");
     settings.reset ("paused-exit-node");
     settings.reset ("network-exit-rules");
 
@@ -634,7 +634,7 @@ public int main (string[] args) {
     network = new FakeNetworkManager ();
     notifications = new FakeNotifications ();
     serve_in_thread ();
-    app = new GLib.Application ("com.oculusdesktop.tailscale.Test", ApplicationFlags.NON_UNIQUE);
+    app = new GLib.Application ("org.orbylis.tailscale.Test", ApplicationFlags.NON_UNIQUE);
     try {
         app.register ();
     } catch (Error e) {

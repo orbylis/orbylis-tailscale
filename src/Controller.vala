@@ -1,7 +1,7 @@
-/* Owns everything known about Tailscale and exposes it on the session bus as com.oculusdesktop.Tailscale1.
+/* Owns everything known about Tailscale and exposes it on the session bus as org.orbylis.Tailscale1.
  * Settings, Files, onboarding and the panel are thin clients of this object. The peer list is a JSON string
  * (array of {id, name, dns_name, ip, ips, os, online, exit_node_option, exit_node, relay, direct, owner}). */
-[DBus (name = "com.oculusdesktop.Tailscale1")]
+[DBus (name = "org.orbylis.Tailscale1")]
 public class Tailscale.Controller : Object {
     /* "Running", "Stopped" (signed in, switched off), "NeedsLogin", "NeedsMachineAuth", "Starting",
      * "Disabled" (tailscaled is not running) or "Unavailable" (tailscale is not installed). */
@@ -35,8 +35,8 @@ public class Tailscale.Controller : Object {
     /* A parent manages this computer: turning Tailscale off, signing out and changing the server need them. */
     public bool managed { get; private set; default = false; }
 
-    private const string SERVER_FILE = "/etc/oculus/tailscale-server";
-    private const string MANAGED_MARKER = "/etc/oculus/family-managed";
+    private const string SERVER_FILE = "/etc/orbylis/tailscale-server";
+    private const string MANAGED_MARKER = "/etc/orbylis/family-managed";
     private FileMonitor? settings_monitor = null;
 
     private unowned GLib.Application app;
@@ -53,11 +53,11 @@ public class Tailscale.Controller : Object {
     private GenericSet<string> pending = new GenericSet<string> (str_hash, str_equal);
     private uint changed_source = 0;
 
-    private const string OBJECT_PATH = "/com/oculusdesktop/Tailscale1";
+    private const string OBJECT_PATH = "/org/orbylis/Tailscale1";
 
     public Controller (GLib.Application app) {
         this.app = app;
-        settings = new Settings ("com.oculusdesktop.tailscale");
+        settings = new Settings ("org.orbylis.tailscale");
         exit_node_paused = settings.get_string ("paused-exit-node") != "";
         network_rules = new NetworkRules (this);
 
@@ -140,7 +140,7 @@ public class Tailscale.Controller : Object {
             try {
                 connection.emit_signal (
                     null, OBJECT_PATH, "org.freedesktop.DBus.Properties", "PropertiesChanged",
-                    new Variant ("(s@a{sv}@as)", "com.oculusdesktop.Tailscale1", changed.end (), new Variant.strv ({}))
+                    new Variant ("(s@a{sv}@as)", "org.orbylis.Tailscale1", changed.end (), new Variant.strv ({}))
                 );
             } catch (GLib.Error e) {
                 warning ("Could not announce a change: %s", e.message);
@@ -401,7 +401,7 @@ public class Tailscale.Controller : Object {
             debug ("Could not read prefs: %s", e.message);
         }
 
-        var helper = new Subprocess (SubprocessFlags.STDERR_PIPE, "pkexec", "/usr/libexec/oculus-tailscale", "enable");
+        var helper = new Subprocess (SubprocessFlags.STDERR_PIPE, "pkexec", "/usr/libexec/orbylis-tailscale", "enable");
         string? stderr_text;
         yield helper.communicate_utf8_async (null, null, null, out stderr_text);
         if (!helper.get_successful ()) {
@@ -495,12 +495,12 @@ public class Tailscale.Controller : Object {
 
             var notification = new Notification (_("Files sent"));
             notification.set_body (ngettext ("Sent %d file to %s.", "Sent %d files to %s.", count).printf (count, device));
-            notification.set_icon (new ThemedIcon ("com.oculusdesktop.tailscale"));
+            notification.set_icon (new ThemedIcon ("org.orbylis.tailscale"));
             app.send_notification (null, notification);
         } catch (GLib.Error e) {
             var notification = new Notification (_("Could not send files"));
             notification.set_body (e.message);
-            notification.set_icon (new ThemedIcon ("com.oculusdesktop.tailscale"));
+            notification.set_icon (new ThemedIcon ("org.orbylis.tailscale"));
             notification.set_priority (NotificationPriority.HIGH);
             app.send_notification (null, notification);
             throw e;

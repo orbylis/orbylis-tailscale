@@ -5,7 +5,7 @@ public class Tailscale.Application : GLib.Application {
 
     public Application () {
         Object (
-            application_id: "com.oculusdesktop.tailscale",
+            application_id: "org.orbylis.tailscale",
             flags: ApplicationFlags.IS_SERVICE
         );
     }

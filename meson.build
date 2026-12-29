@@ -1,5 +1,5 @@
 project(
-    'com.oculusdesktop.tailscale',
+    'org.orbylis.tailscale',
     'vala', 'c',
     version: '27.0',
     meson_version: '>= 0.57'
@@ -22,7 +22,7 @@ subdir('data')
 subdir('src')
 
 install_data(
-    'libexec' / 'oculus-tailscale',
+    'libexec' / 'orbylis-tailscale',
     install_dir: libexecdir,
     install_mode: 'rwxr-xr-x'
 )

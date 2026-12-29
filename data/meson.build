@@ -10,20 +10,20 @@ if systemd_user_unit_dir != 'no'
     service_config.set('bindir', bindir)
 
     configure_file(
-        input: 'com.oculusdesktop.tailscale.service.in',
-        output: 'com.oculusdesktop.tailscale.service',
+        input: 'org.orbylis.tailscale.service.in',
+        output: 'org.orbylis.tailscale.service',
         configuration: service_config,
         install_dir: systemd_user_unit_dir
     )
 endif
 
 install_data(
-    'com.oculusdesktop.tailscale.desktop',
+    'org.orbylis.tailscale.desktop',
     install_dir: get_option('datadir') / 'applications'
 )
 
 install_data(
-    'com.oculusdesktop.tailscale.gschema.xml',
+    'org.orbylis.tailscale.gschema.xml',
     install_dir: get_option('datadir') / 'glib-2.0' / 'schemas'
 )
 
@@ -33,14 +33,14 @@ subdir('dbus')
 
 # The Tailscale mark in elementary style, used by Settings, onboarding, the panel and Quick Settings
 install_data(
-    'icons' / 'com.oculusdesktop.tailscale.svg',
+    'icons' / 'org.orbylis.tailscale.svg',
     install_dir: get_option('datadir') / 'icons' / 'hicolor' / 'scalable' / 'apps'
 )
 
 install_data(
-    'icons' / 'com.oculusdesktop.tailscale-symbolic.svg',
-    'icons' / 'com.oculusdesktop.tailscale-disconnected-symbolic.svg',
-    'icons' / 'com.oculusdesktop.tailscale-exit-node-symbolic.svg',
-    'icons' / 'com.oculusdesktop.tailscale-paused-symbolic.svg',
+    'icons' / 'org.orbylis.tailscale-symbolic.svg',
+    'icons' / 'org.orbylis.tailscale-disconnected-symbolic.svg',
+    'icons' / 'org.orbylis.tailscale-exit-node-symbolic.svg',
+    'icons' / 'org.orbylis.tailscale-paused-symbolic.svg',
     install_dir: get_option('datadir') / 'icons' / 'hicolor' / 'symbolic' / 'apps'
 )

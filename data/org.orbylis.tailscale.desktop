@@ -1,8 +1,8 @@
 [Desktop Entry]
 Name=Tailscale
-Comment=Tailscale integration for Oculus Desktop
-Exec=com.oculusdesktop.tailscale
-Icon=com.oculusdesktop.tailscale
+Comment=Tailscale integration for Orbylis Desktop
+Exec=org.orbylis.tailscale
+Icon=org.orbylis.tailscale
 Type=Application
 NoDisplay=true
 DBusActivatable=true

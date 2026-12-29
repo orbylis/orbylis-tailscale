@@ -9,7 +9,7 @@ public class Tailscale.NetworkRules : Object {
 
     public NetworkRules (Controller controller) {
         this.controller = controller;
-        settings = new Settings ("com.oculusdesktop.tailscale");
+        settings = new Settings ("org.orbylis.tailscale");
         connect_manager.begin ();
     }
 

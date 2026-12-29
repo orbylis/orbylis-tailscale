@@ -1,0 +1,4 @@
+[D-BUS Service]
+Name=org.orbylis.tailscale
+Exec=@bindir@/org.orbylis.tailscale
+SystemdService=org.orbylis.tailscale.service

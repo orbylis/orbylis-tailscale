@@ -1,0 +1,13 @@
+[Unit]
+Description=Orbylis Desktop Tailscale integration (status, file receiving, captive portal handling)
+After=gnome-session-initialized.target
+
+[Install]
+WantedBy=gnome-session-initialized.target
+
+[Service]
+Type=dbus
+BusName=org.orbylis.tailscale
+ExecStart=@bindir@/org.orbylis.tailscale
+Restart=on-failure
+Slice=session.slice

@@ -9,4 +9,4 @@ service_test = executable(
 
 # The test starts a bus of its own, standing in for both the session and the system bus
 test('service', service_test, timeout: 90,
-     env: ['SCHEMA_FILE=' + meson.project_source_root() / 'data' / 'com.oculusdesktop.tailscale.gschema.xml'])
+     env: ['SCHEMA_FILE=' + meson.project_source_root() / 'data' / 'org.orbylis.tailscale.gschema.xml'])

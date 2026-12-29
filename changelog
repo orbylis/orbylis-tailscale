@@ -1,28 +1,28 @@
-* Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-10
+* Sat Dec 26 2026 Orbylis Desktop <noreply@orbylis-desktop.invalid> - 27.0-10
 - test: give each case its own service, on a bus the test owns
 
-* Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-9
+* Sat Dec 26 2026 Orbylis Desktop <noreply@orbylis-desktop.invalid> - 27.0-9
 - test: use the GTestUtils assertions instead of plain assert()
 
-* Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-8
+* Fri Dec 25 2026 Orbylis Desktop <noreply@orbylis-desktop.invalid> - 27.0-8
 - ci: release from a green main
 - test: cover the Tailscale service against a fake command and bus; run tests in CI
 
-* Wed Dec 16 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-7
+* Wed Dec 16 2026 Orbylis Desktop <noreply@orbylis-desktop.invalid> - 27.0-7
 - Fix the service crashing when no Headscale server is set
 
-* Mon Dec 07 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-5
+* Mon Dec 07 2026 Orbylis Desktop <noreply@orbylis-desktop.invalid> - 27.0-5
 - Fix sign-in: grant operator access when missing and announce property changes
 
-* Mon Dec 07 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-4
+* Mon Dec 07 2026 Orbylis Desktop <noreply@orbylis-desktop.invalid> - 27.0-4
 - Tailscale logo on file notifications
 
-* Mon Dec 07 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-3
+* Mon Dec 07 2026 Orbylis Desktop <noreply@orbylis-desktop.invalid> - 27.0-3
 - Tailscale icons, full color and symbolic
 
-* Mon Dec 07 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-2
+* Mon Dec 07 2026 Orbylis Desktop <noreply@orbylis-desktop.invalid> - 27.0-2
 - Fix the systemd user unit being replaced by the D-Bus service file ("unit is invalid")
 
-* Sun Dec 06 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
+* Sun Dec 06 2026 Orbylis Desktop <noreply@orbylis-desktop.invalid> - 27.0-1
 - Initial package: session service, Taildrop receiving and sending, captive portal exit node pause, root helper
 

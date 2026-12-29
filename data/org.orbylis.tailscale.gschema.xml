@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <schemalist>
-  <schema path="/com/oculusdesktop/tailscale/" id="com.oculusdesktop.tailscale">
+  <schema path="/org/orbylis/tailscale/" id="org.orbylis.tailscale">
     <key type="s" name="paused-exit-node">
       <default>''</default>
       <summary>Exit node paused for a captive portal sign-in</summary>

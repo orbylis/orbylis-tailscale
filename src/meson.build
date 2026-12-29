@@ -8,7 +8,7 @@ service_sources = files(
 )
 
 executable(
-    'com.oculusdesktop.tailscale',
+    'org.orbylis.tailscale',
     'Application.vala',
     service_sources,
     dependencies: [glib_dep, gio_dep, gio_unix_dep, json_dep],
