@@ -25,11 +25,19 @@ public class Tailscale.Application : GLib.Application {
         hold ();
 
         var show = new SimpleAction ("show-in-files", VariantType.STRING);
-        show.activate.connect ((target) => show_in_files (target.get_string ()));
+        show.activate.connect ((target) => {
+            if (Receiver.is_received (target.get_string ())) {
+                show_in_files (target.get_string ());
+            }
+        });
         add_action (show);
 
         var open = new SimpleAction ("open", VariantType.STRING);
-        open.activate.connect ((target) => open_path (target.get_string ()));
+        open.activate.connect ((target) => {
+            if (Receiver.is_received (target.get_string ())) {
+                open_path (target.get_string ());
+            }
+        });
         add_action (open);
 
         receiver = new Receiver (this, controller);

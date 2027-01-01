@@ -249,15 +249,15 @@ void test_not_installed () {
 void test_commands () {
     set_running ();
     put ("calls", "");
-    var down = run_async ((done) => controller.down.begin (done));
-    var logout = run_async ((done) => controller.logout.begin (done));
-    var dns = run_async ((done) => controller.change_accept_dns.begin (false, done));
-    var ssh = run_async ((done) => controller.change_ssh.begin (true, done));
-    var lan = run_async ((done) => controller.change_exit_node_allow_lan.begin (true, done));
-    var share = run_async ((done) => controller.share_folder.begin ("/srv/x", true, done));
-    var tailnet_share = run_async ((done) => controller.share_folder.begin ("/srv/y", false, done));
-    var stop = run_async ((done) => controller.stop_sharing.begin (done));
-    var check = run_async ((done) => controller.netcheck.begin (done));
+    var down = run_async ((done) => controller.down.begin (null, done));
+    var logout = run_async ((done) => controller.logout.begin (null, done));
+    var dns = run_async ((done) => controller.change_accept_dns.begin (false, null, done));
+    var ssh = run_async ((done) => controller.change_ssh.begin (true, null, done));
+    var lan = run_async ((done) => controller.change_exit_node_allow_lan.begin (true, null, done));
+    var share = run_async ((done) => controller.share_folder.begin ("/srv/x", true, null, done));
+    var tailnet_share = run_async ((done) => controller.share_folder.begin ("/srv/y", false, null, done));
+    var stop = run_async ((done) => controller.stop_sharing.begin (null, done));
+    var check = run_async ((done) => controller.netcheck.begin (null, done));
     try {
         controller.down.end (down);
         controller.logout.end (logout);
@@ -288,7 +288,7 @@ void test_sign_in () {
     put ("status-login.json", LOGIN);
     put ("calls", "");
     put ("pkexec-status", "0");
-    var result = run_async ((done) => controller.up.begin (done));
+    var result = run_async ((done) => controller.up.begin (null, done));
     try {
         controller.up.end (result);
     } catch (Error e) {
@@ -304,7 +304,7 @@ void test_sign_in () {
     put ("status.json", """{"BackendState": "NeedsLogin"}""");
     put ("calls", "");
     put ("up-fails", "");
-    var refused = run_async ((done) => controller.up.begin (done));
+    var refused = run_async ((done) => controller.up.begin (null, done));
     try {
         controller.up.end (refused);
         assert_not_reached ();
@@ -317,7 +317,7 @@ void test_sign_in () {
     // The prompt dismissed
     put ("prefs.json", "{}");
     put ("pkexec-status", "126");
-    var dismissed = run_async ((done) => controller.up.begin (done));
+    var dismissed = run_async ((done) => controller.up.begin (null, done));
     try {
         controller.up.end (dismissed);
         assert_not_reached ();
@@ -333,11 +333,11 @@ void test_exit_node_pause () {
     assert_cmpstr (controller.exit_node, CompareOperator.EQ, "100.64.0.2");
 
     put ("calls", "");
-    var paused = run_async ((done) => controller.pause_exit_node.begin (done));
+    var paused = run_async ((done) => controller.pause_exit_node.begin (null, done));
     assert_true (controller.exit_node_paused);
     assert_cmpstr (controller.exit_node, CompareOperator.EQ, "");
     assert_true (called ("set --exit-node="));
-    var resumed = run_async ((done) => controller.resume_exit_node.begin (done));
+    var resumed = run_async ((done) => controller.resume_exit_node.begin (null, done));
     try {
         controller.pause_exit_node.end (paused);
         controller.resume_exit_node.end (resumed);
@@ -374,7 +374,7 @@ void test_send_files () {
     set_running ();
     notifications.seen = "";
     put ("calls", "");
-    var sent = run_async ((done) => controller.send_files.begin ("zed", { "/a", "/b c" }, done));
+    var sent = run_async ((done) => controller.send_files.begin ("zed", { "/a", "/b c" }, null, done));
     try {
         controller.send_files.end (sent);
     } catch (Error e) {
@@ -384,7 +384,7 @@ void test_send_files () {
     wait_for (() => "Files sent: Sent 2 files to zed." in notifications.seen);
 
     put ("cp-fails", "");
-    var failed = run_async ((done) => controller.send_files.begin ("zed", { "/a" }, done));
+    var failed = run_async ((done) => controller.send_files.begin ("zed", { "/a" }, null, done));
     FileUtils.remove (Path.build_filename (dir, "cp-fails"));
     try {
         controller.send_files.end (failed);
@@ -481,6 +481,37 @@ void test_bus_export () {
     assert_cmpstr (announced["SelfIP"].get_string (), CompareOperator.EQ, "");
     // Only what changed
     assert_null (announced["Managed"]);
+
+    // A sandboxed caller (this test, as a folder standing in for /proc describes it) changes and sends nothing
+    var proc = Path.build_filename (dir, "proc");
+    var info = "%s/%u/root".printf (proc, (uint) Posix.getpid ());
+    DirUtils.create_with_parents (info, 0700);
+    put (Path.build_filename ("proc", "%u".printf ((uint) Posix.getpid ()), "root", ".flatpak-info"), "[Application]\n");
+    controller.proc = proc;
+    put ("calls", "");
+    var sends = new Variant ("(s@as)", "zed", new Variant.strv ({ "/etc/passwd" }));
+    assert_true (refused (bus, "SendFiles", sends));
+    assert_true (refused (bus, "Up", null));
+    assert_true (refused (bus, "ShareFolder", new Variant ("(sb)", "/etc", true)));
+    assert_true (refused (bus, "SetSSH", new Variant ("(b)", true)));
+    assert_true (refused (bus, "SetNetworkRule", new Variant ("(ss)", "Cafe", "")));
+    assert_false (called ("file cp"));
+    assert_false (called ("set --ssh"));
+
+    // The same calls from outside a sandbox go through
+    FileUtils.unlink (Path.build_filename (info, ".flatpak-info"));
+    assert_false (refused (bus, "SetSSH", new Variant ("(b)", true)));
+}
+
+bool refused (DBusConnection bus, string method, Variant? parameters) {
+    var done = run_async ((ready) => bus.call.begin (bus.unique_name, "/org/orbylis/Tailscale1", "org.orbylis.Tailscale1",
+        method, parameters, null, DBusCallFlags.NONE, -1, null, ready));
+    try {
+        bus.call.end (done);
+    } catch (Error e) {
+        return e is IOError.PERMISSION_DENIED;
+    }
+    return false;
 }
 
 /* The watcher's output makes the service read the status again */

@@ -27,7 +27,14 @@ public class Tailscale.Receiver : Object {
         }
     }
 
-    private string downloads_dir () {
+    // Orbylis: the notification's actions are open to every app on the bus, so they only act on files in Downloads
+    public static bool is_received (string path) {
+        var real = Posix.realpath (path);
+        var folder = Posix.realpath (downloads_dir ());
+        return real != null && folder != null && Path.get_dirname (real) == folder;
+    }
+
+    private static string downloads_dir () {
         var dir = Environment.get_user_special_dir (UserDirectory.DOWNLOAD);
         return dir ?? Path.build_filename (Environment.get_home_dir (), "Downloads");
     }

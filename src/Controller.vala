@@ -86,6 +86,29 @@ public class Tailscale.Controller : Object {
     }
 
     /* Vala exports properties but never emits PropertiesChanged, which is how clients keep their copies current. */
+    // Where processes are described; tests point it at a folder of their own
+    [DBus (visible = false)]
+    public string proc = "/proc";
+
+    /* Orbylis: a sandboxed (Flatpak) app may read what this service knows, but not change it or send files with it: the
+     * service runs outside every sandbox. @sender is null for calls from inside this program. */
+    private void from_host (GLib.BusName? sender) throws GLib.Error {
+        if (sender == null) {
+            return;
+        }
+
+        var reply = connection.call_sync (
+            "org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", "GetConnectionUnixProcessID",
+            new Variant ("(s)", sender), new VariantType ("(u)"), DBusCallFlags.NONE, -1);
+        var pid = reply.get_child_value (0).get_uint32 ();
+
+        // Only a clear "no such file" says there is no sandbox
+        Posix.Stat info;
+        if (Posix.stat ("%s/%u/root/.flatpak-info".printf (proc, pid), out info) == 0 || Posix.errno != Posix.ENOENT) {
+            throw new IOError.PERMISSION_DENIED ("Sandboxed apps may not change Tailscale or send files with it");
+        }
+    }
+
     [DBus (visible = false)]
     public void export (DBusConnection bus) throws IOError {
         bus.register_object (OBJECT_PATH, this);
@@ -337,7 +360,8 @@ public class Tailscale.Controller : Object {
 
     /* ---- D-Bus methods ---- */
 
-    public async void up () throws GLib.Error {
+    public async void up (GLib.BusName? sender = null) throws GLib.Error {
+        from_host (sender);
         refuse_if_managed ();
         yield ensure_operator ();
         yield refresh ();
@@ -420,39 +444,45 @@ public class Tailscale.Controller : Object {
         }
     }
 
-    public async void down () throws GLib.Error {
+    public async void down (GLib.BusName? sender = null) throws GLib.Error {
+        from_host (sender);
         refuse_if_managed ();
         yield cli ({ "down" });
         yield refresh ();
     }
 
-    public async void logout () throws GLib.Error {
+    public async void logout (GLib.BusName? sender = null) throws GLib.Error {
+        from_host (sender);
         refuse_if_managed ();
         yield cli ({ "logout" });
         yield refresh ();
     }
 
     [DBus (name = "SetAcceptDNS")]
-    public async void change_accept_dns (bool enabled) throws GLib.Error {
+    public async void change_accept_dns (bool enabled, GLib.BusName? sender = null) throws GLib.Error {
+        from_host (sender);
         yield cli ({ "set", "--accept-dns=%s".printf (enabled.to_string ()) });
         yield refresh ();
     }
 
     [DBus (name = "SetSSH")]
-    public async void change_ssh (bool enabled) throws GLib.Error {
+    public async void change_ssh (bool enabled, GLib.BusName? sender = null) throws GLib.Error {
+        from_host (sender);
         yield cli ({ "set", "--ssh=%s".printf (enabled.to_string ()) });
         yield refresh ();
     }
 
     [DBus (name = "SetExitNodeAllowLAN")]
-    public async void change_exit_node_allow_lan (bool enabled) throws GLib.Error {
+    public async void change_exit_node_allow_lan (bool enabled, GLib.BusName? sender = null) throws GLib.Error {
+        from_host (sender);
         yield cli ({ "set", "--exit-node-allow-lan-access=%s".printf (enabled.to_string ()) });
         yield refresh ();
     }
 
     /* An address or name of an exit-node peer; "" switches the exit node off. */
     [DBus (name = "SetExitNode")]
-    public async void change_exit_node (string node) throws GLib.Error {
+    public async void change_exit_node (string node, GLib.BusName? sender = null) throws GLib.Error {
+        from_host (sender);
         settings.set_string ("paused-exit-node", "");
         exit_node_paused = false;
         yield cli ({ "set", "--exit-node=%s".printf (node) });
@@ -460,7 +490,8 @@ public class Tailscale.Controller : Object {
     }
 
     /* Switches the exit node off but remembers it, for resume_exit_node (). */
-    public async void pause_exit_node () throws GLib.Error {
+    public async void pause_exit_node (GLib.BusName? sender = null) throws GLib.Error {
+        from_host (sender);
         if (exit_node == "") {
             return;
         }
@@ -470,7 +501,8 @@ public class Tailscale.Controller : Object {
         yield refresh ();
     }
 
-    public async void resume_exit_node () throws GLib.Error {
+    public async void resume_exit_node (GLib.BusName? sender = null) throws GLib.Error {
+        from_host (sender);
         var saved = settings.get_string ("paused-exit-node");
         if (saved == "") {
             return;
@@ -482,7 +514,8 @@ public class Tailscale.Controller : Object {
     }
 
     /* Sends files to another device on the tailnet (Taildrop). `device` is a peer's address or name. */
-    public async void send_files (string device, string[] paths) throws GLib.Error {
+    public async void send_files (string device, string[] paths, GLib.BusName? sender = null) throws GLib.Error {
+        from_host (sender);
         string[] args = { "file", "cp" };
         foreach (unowned var path in paths) {
             args += path;
@@ -552,12 +585,14 @@ public class Tailscale.Controller : Object {
     }
 
     /* Shares a folder with the tailnet over HTTPS; with `funnel` it is reachable from the whole internet. */
-    public async void share_folder (string path, bool funnel) throws GLib.Error {
+    public async void share_folder (string path, bool funnel, GLib.BusName? sender = null) throws GLib.Error {
+        from_host (sender);
         yield cli ({ funnel ? "funnel" : "serve", "--bg", "--yes", path });
         yield refresh ();
     }
 
-    public async void stop_sharing () throws GLib.Error {
+    public async void stop_sharing (GLib.BusName? sender = null) throws GLib.Error {
+        from_host (sender);
         try {
             yield cli ({ "funnel", "reset" });
         } catch (GLib.Error e) {
@@ -570,13 +605,15 @@ public class Tailscale.Controller : Object {
     /* ---- Diagnostics ---- */
 
     /* The report of `tailscale netcheck`: UDP and IPv4/IPv6 reachability, the nearest relay and latencies. */
-    public async string netcheck () throws GLib.Error {
+    public async string netcheck (GLib.BusName? sender = null) throws GLib.Error {
+        from_host (sender);
         return yield cli ({ "netcheck" });
     }
 
     /* ---- Exit node per network ---- */
 
-    public void set_network_rule (string network, string rule) throws GLib.Error {
+    public void set_network_rule (string network, string rule, GLib.BusName? sender = null) throws GLib.Error {
+        from_host (sender);
         network_rules.set_rule (network, rule);
         if (network == current_network) {
             current_network_rule = rule;

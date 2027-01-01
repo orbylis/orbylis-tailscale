@@ -99,7 +99,7 @@ public class Tailscale.NetworkRules : Object {
 
         var wanted = rule == "off" ? "" : rule;
         if (wanted != controller.exit_node) {
-            controller.change_exit_node.begin (wanted, (obj, res) => {
+            controller.change_exit_node.begin (wanted, null, (obj, res) => {
                 try {
                     controller.change_exit_node.end (res);
                 } catch (Error e) {
